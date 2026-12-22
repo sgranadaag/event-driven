@@ -40,6 +40,8 @@ src/
 | --- | --- |
 | `RABBIT_URL` | Where RabbitMQ is |
 
+`.env.example` points `RABBIT_URL` at `localhost`, for running the project on your machine. `.env.prod` is the file `docker compose` reads, with RabbitMQ at `rabbitmq`, its service name on the compose network. Neither is baked into the image.
+
 ## Run it
 
 ```bash

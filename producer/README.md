@@ -1,6 +1,6 @@
 # producer
 
-The **producer** (NestJS, port `3000`). It publishes each kind of message to its RabbitMQ exchange: direct, topic, fanout or headers. It never publishes to a queue and doesn't know who consumes. See the root [README](../README.md) for the whole exercise.
+The **producer** (NestJS, port `3002`). It publishes each kind of message to its RabbitMQ exchange: direct, topic, fanout or headers. It never publishes to a queue and doesn't know who consumes. See the root [README](../README.md) for the whole exercise.
 
 ## Structure
 
@@ -20,6 +20,7 @@ src/
     order/           direct (create, update) and headers (priority)
     notification/    topic
     announcement/    fanout
+    health/          GET /health, for container healthchecks and probes
   utils/             pure helpers, one file per kind: crypto, date, log
 ```
 
@@ -34,9 +35,19 @@ src/
 | `PUT /orders/:id/priority` | `orders.headers` | `order.prioritize`, with `priority` and `region` as headers. Reaches `orders.express`, `orders.priority`, both or none |
 | `POST /notifications` | `notifications.topic` | Routing key `notification.<channel>.<event>` |
 | `POST /announcements` | `broadcast.fanout` | One message, copied to every queue |
+| `GET /health` | | Nothing. Reports that the process is up, for container healthchecks and probes |
 | `GET /docs` | | Swagger UI |
 
-Every response carries the `messageId` and `routed`: whether the exchange delivered the message to at least one queue.
+Every publish response carries the `messageId` and `routed`: whether the exchange delivered the message to at least one queue.
+
+## Configuration
+
+| Variable | What it is |
+| --- | --- |
+| `PORT` | The HTTP port, `3002` by default |
+| `RABBIT_URL` | Where RabbitMQ is |
+
+`.env.example` points `RABBIT_URL` at `localhost`, for running the project on your machine. `.env.prod` is the file `docker compose` reads, with RabbitMQ at `rabbitmq`, its service name on the compose network. Neither is baked into the image.
 
 ## Run it
 

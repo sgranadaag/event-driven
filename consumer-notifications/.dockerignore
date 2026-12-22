@@ -1,7 +1,29 @@
+# Dependencies and build output (rebuilt inside the image)
 node_modules
 dist
-.env
-.env.*
-!.env.example
-Dockerfile
+*.tsbuildinfo
+
+# Git
+.git
+.gitignore
+
+# Environment files: never baked into the image, compose passes them at run time
+.env*
+
+# Docker files
+Dockerfile*
 .dockerignore
+
+# Repo tooling (not used by nest build)
+.nvmrc
+
+# Documentation and AI assistant config
+*.md
+.claude
+
+# Editor, OS and logs
+.vscode
+.idea
+.DS_Store
+npm-debug.log*
+*.log

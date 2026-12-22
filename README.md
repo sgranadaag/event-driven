@@ -467,7 +467,7 @@ We've mapped the four requirements. Everything together looks like this:
 
 ```mermaid
 flowchart LR
-    P[producer<br/>HTTP :3000]
+    P[producer<br/>HTTP :3002]
 
     subgraph Broker[RabbitMQ]
         XD{{orders.direct<br/>direct}}
@@ -522,6 +522,8 @@ That's the abstract structure behind the implementation, but how is it actually 
 ```bash
 docker compose up -d --build
 ```
+
+Compose reads each project's `.env.prod`, which git ignores: create it from that project's `.env.example`, with `RABBIT_URL` pointing at `rabbitmq` instead of `localhost`. The two `consumer-notifications` instances run the same image and share that file; compose gives each one its own `NOTIFICATION_CHANNEL`, which decides the queue it consumes.
 
 There is also a **Postman** collection, [postman_collection.json](postman_collection.json), with a request for every case described above, so you can execute each process and follow what happens behind it with this documentation.
 

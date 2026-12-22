@@ -1,19 +1,38 @@
-# Build: every dependency, compiled into one bundle by the Nest CLI (rspack).
-FROM node:24-alpine AS build
+# syntax=docker/dockerfile:1
+FROM node:24.18.0-alpine AS base
+
+# ---- dependencies ----
+FROM base AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+# ---- prod dependencies ----
+FROM base AS prod-dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+
+# ---- development ----
+FROM base AS development
+WORKDIR /app
+ENV NODE_ENV=development
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY . .
+CMD ["npm", "run", "start:dev"]
+
+# ---- build ----
+FROM base AS prod-build
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-# Run: production dependencies and the bundle only. Configuration arrives as
-# environment variables and is never baked into the image. Nothing is
-# exposed: a consumer only opens a connection to RabbitMQ, so any number of
-# them can run side by side.
-FROM node:24-alpine
+# ---- production ----
+FROM base AS production
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-COPY --from=build /app/dist ./dist
+COPY --from=prod-build /app/dist ./dist
+COPY --from=prod-dependencies /app/node_modules ./node_modules
+USER 1000
 CMD ["node", "dist/main"]

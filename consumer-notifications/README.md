@@ -41,6 +41,8 @@ src/
 | `RABBIT_URL` | Where RabbitMQ is |
 | `NOTIFICATION_CHANNEL` | Which channel this instance processes: `email` or `sms` |
 
+`.env.example` points `RABBIT_URL` at `localhost`, for running the project on your machine. `.env.prod` is the file `docker compose` reads, with RabbitMQ at `rabbitmq`, its service name on the compose network. Neither is baked into the image. `.env.prod` does not set `NOTIFICATION_CHANNEL`: compose sets it per instance, `email` on one and `sms` on the other.
+
 ## Run it
 
 ```bash
